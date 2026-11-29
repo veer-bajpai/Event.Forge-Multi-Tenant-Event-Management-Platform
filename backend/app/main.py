@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .config import settings
-from .database import Base, engine
+from .database import Base, add_missing_columns, engine
 from .routers import auth, events, orgs, public
 
 
@@ -16,6 +16,9 @@ async def lifespan(app: FastAPI):
     if settings.payment_mode != "demo" and settings.secret_key.startswith("dev-secret"):
         raise RuntimeError("Set SECRET_KEY before running with real payments (PAYMENT_MODE != demo)")
     Base.metadata.create_all(bind=engine)  # use Alembic migrations for production schemas
+    added = add_missing_columns()
+    if added:
+        print(f"[db] added missing columns: {', '.join(added)}")
     yield
 
 
