@@ -66,6 +66,14 @@ class Organization(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(120))
     slug: Mapped[str] = mapped_column(String(60), unique=True, index=True)
+    # branding + payments (per tenant)
+    theme: Mapped[str] = mapped_column(String(30), default="brutal-aurora")
+    brand_color: Mapped[str | None] = mapped_column(String(9), nullable=True)
+    logo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    currency: Mapped[str] = mapped_column(String(3), default="INR")
+    upi_vpa: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    upi_payee_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    support_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
@@ -89,6 +97,8 @@ class Event(Base):
     starts_at: Mapped[datetime] = mapped_column(UTCDateTime)
     ends_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     status: Mapped[str] = mapped_column(String(20), default="draft")  # draft|published|cancelled
+    cover_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    sales_end_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     ticket_types: Mapped[list["TicketType"]] = relationship(
@@ -118,6 +128,8 @@ class Registration(Base):
     attendee_email: Mapped[str] = mapped_column(String(255), index=True)
     quantity: Mapped[int] = mapped_column(Integer, default=1)
     total_cents: Mapped[int] = mapped_column(Integer, default=0)
+    discount_cents: Mapped[int] = mapped_column(Integer, default=0)
+    promo_code_id: Mapped[int | None] = mapped_column(ForeignKey("promo_codes.id", ondelete="SET NULL"), nullable=True)
     status: Mapped[str] = mapped_column(String(20), default="pending")  # pending|confirmed|cancelled
     checked_in_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
@@ -131,9 +143,14 @@ class Payment(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
     registration_id: Mapped[int] = mapped_column(ForeignKey("registrations.id", ondelete="CASCADE"), index=True)
-    provider_ref: Mapped[str] = mapped_column(String(64), unique=True)
+    provider: Mapped[str] = mapped_column(String(20), default="demo")  # demo|razorpay|upi
+    provider_ref: Mapped[str] = mapped_column(String(64), unique=True)   # our ref / razorpay order id
+    provider_payment_id: Mapped[str | None] = mapped_column(String(64), nullable=True)  # razorpay pay_… id
+    upi_utr: Mapped[str | None] = mapped_column(String(30), nullable=True, unique=True)
     amount_cents: Mapped[int] = mapped_column(Integer)
-    status: Mapped[str] = mapped_column(String(20), default="requires_payment")  # requires_payment|succeeded|failed
+    # requires_payment|awaiting_verification|succeeded|failed|refunded|refund_pending
+    status: Mapped[str] = mapped_column(String(24), default="requires_payment")
+    refunded_cents: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
@@ -156,3 +173,45 @@ class AuditLog(Base):
     entity_id: Mapped[int | None] = mapped_column(nullable=True)
     meta: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
+
+
+class PromoCode(Base):
+    __tablename__ = "promo_codes"
+    __table_args__ = (UniqueConstraint("org_id", "code", name="uq_promo_org_code"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    event_id: Mapped[int | None] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"), nullable=True)
+    code: Mapped[str] = mapped_column(String(40))
+    percent_off: Mapped[int] = mapped_column(Integer, default=0)     # 0-100
+    amount_off_cents: Mapped[int] = mapped_column(Integer, default=0)
+    max_uses: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    used: Mapped[int] = mapped_column(Integer, default=0)
+    expires_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    active: Mapped[bool] = mapped_column(default=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class WaitlistEntry(Base):
+    __tablename__ = "waitlist"
+    __table_args__ = (UniqueConstraint("ticket_type_id", "email", name="uq_waitlist_tt_email"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    event_id: Mapped[int] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"), index=True)
+    ticket_type_id: Mapped[int] = mapped_column(ForeignKey("ticket_types.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(255))
+    notified_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class Invitation(Base):
+    __tablename__ = "invitations"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    email: Mapped[str] = mapped_column(String(255), index=True)
+    role: Mapped[Role] = mapped_column(default=Role.staff)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    invited_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    accepted_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
