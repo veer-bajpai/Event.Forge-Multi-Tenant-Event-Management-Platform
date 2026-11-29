@@ -6,7 +6,7 @@ A multi-tenant event hosting platform. Organizations create events, sell tickets
 - **Public attendee page** (`/events.html?org=<slug>`): browse published events, reserve tickets, pay, look up a ticket by code
 - **REST API** (`/docs` for the interactive OpenAPI UI)
 
-![stack](https://img.shields.io/badge/FastAPI-SQLAlchemy_2-5b3ff2) ![tests](https://img.shields.io/badge/tests-15_passing-0f9d6b) ![license](https://img.shields.io/badge/license-MIT-blue)
+![stack](https://img.shields.io/badge/FastAPI-SQLAlchemy_2-5b3ff2) ![tests](https://img.shields.io/badge/tests-35_passing-0f9d6b) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## What it demonstrates
 
@@ -19,6 +19,29 @@ A multi-tenant event hosting platform. Organizations create events, sell tickets
 | **Payments** | Provider-style flow: create intent, then a **HMAC-signed webhook** confirms it. Events are recorded in an idempotency ledger, so replayed webhooks are harmless. A demo mode simulates the provider (see below). |
 | **Caching** | Public event listings are cached (Redis, or in-process fallback) and invalidated on every write that changes what attendees see. |
 | **Audit trail** | Sensitive actions (event changes, role changes, check-ins, payments) are written to a per-org audit log visible to admins. |
+
+## What's new in v2
+
+- **11 design themes** (Brutal Aurora as the default, plus Aurora, Midnight, Sunrise, Brutalist, Editorial, Neon, Forest, Mono, Candy, Royal), picked per organization under **Branding & payments**. Each theme applies to the console and the public page, with an optional brand color and logo.
+- **Payments:** Razorpay Checkout (cards, UPI, netbanking, wallets) with signature verification plus a webhook, and **direct UPI** to the organizer's own UPI ID (QR or deep link, attendee submits the UTR, admin approves). Demo mode is still the default.
+- **Refunds:** cancelling a paid booking refunds it automatically through Razorpay. UPI refunds are flagged "refund due" for the organizer to send manually and then mark as done.
+- **Event cancellation cascade:** cancelling an event cancels every booking, refunds paid ones, and emails each attendee.
+- **Promo codes:** percent or fixed amount off, optional per-event scope, usage limit and expiry. Usage counts are atomic.
+- **Waitlist:** sold-out tickets get a "join waitlist" button. When seats free up, the next people on the list are emailed automatically.
+- **QR tickets:** every confirmed ticket has a QR code (`/ticket.html?code=…`, linked from the confirmation email). The check-in page scans with the phone camera.
+- **Team invitations by email:** single-use links that expire after 7 days and only work for the invited address. Works for people with no account yet.
+- **CSV export** of registrations (protected against formula injection), **add-to-calendar (.ics)**, **sales close date**, **event cover images**, and a **14-day sales chart**.
+- **Fixes:** a payment that arrives after its seat hold expired now gets the seats back, or is refunded if they're gone, instead of keeping the money without issuing a ticket. Holds awaiting UPI verification don't expire. Public ticket lookup is rate-limited and masks the email. Security headers are added, and the app refuses to start with real payments on the default secret key.
+
+### Setting up payments
+
+| Method | Cost | Setup |
+|---|---|---|
+| Demo | free, no money moves | default (`PAYMENT_MODE=demo`) |
+| **Razorpay** | free signup and test mode, no setup fee or AMC; live mode charges a fee per successful payment | Create keys in the Razorpay dashboard (start with `rzp_test_…`), then set `PAYMENT_MODE=razorpay`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`. Add a webhook to `https://YOUR_DOMAIN/api/webhooks/razorpay` for `payment.captured` and `payment.failed`, and set `RAZORPAY_WEBHOOK_SECRET`. |
+| **Direct UPI** | no gateway, so no gateway fee | In the console, open **Branding & payments**, enter your UPI ID and set the currency to INR. Approve each payment once you see the credit in your bank app. |
+
+> Upgrading an existing SQLite database: v2 adds tables and columns, so delete `eventforge.db` and re-run the seed (or add Alembic migrations).
 
 ## Architecture
 
@@ -45,7 +68,7 @@ backend/app/
   security.py    password hashing, JWT, webhook signing
   cache.py       Redis-or-memory cache
   routers/       auth, orgs, events, public (attendee + webhooks)
-backend/tests/   15 API tests (tenancy, RBAC, refresh rotation, oversell, webhooks, …)
+backend/tests/   35 API tests (tenancy, RBAC, refresh rotation, oversell, webhooks, …)
 frontend/        index.html + app.js (console), events.html + public.js (attendees), styles.css, api.js
 ```
 
@@ -82,7 +105,7 @@ unzip eventforge.zip && code eventforge
 2. Create the environment: in the terminal run `cd backend && python -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt` (Windows: `.venv\Scripts\activate`).
 3. Press `Ctrl/Cmd+Shift+P`, choose **Python: Select Interpreter**, and pick the `backend/.venv` one.
 4. Open **Run and Debug** (`Ctrl/Cmd+Shift+D`) and start **EventForge API (debug, auto-reload)**, then visit <http://localhost:8000>. Breakpoints in `backend/app/**` work.
-5. Run **Seed demo data** from the same dropdown for a ready-made account, or open the **Testing** panel to run the 15 tests.
+5. Run **Seed demo data** from the same dropdown for a ready-made account, or open the **Testing** panel to run the 35 tests.
 
 ### Run the tests
 
@@ -140,13 +163,14 @@ This is a strong foundation, not a finished product. Before real use:
 - **Schema is created with `create_all`.** Adopt Alembic migrations for production.
 - **Confirmation emails are logged, not sent.** `_send_confirmation` in `routers/public.py` is the hook for SES/SendGrid.
 - **Background work uses FastAPI `BackgroundTasks`**, which is in-process. Move to a queue (Celery/RQ/Arq) for retries and durability. (The sibling project *Conduit* shows a database-backed worker.)
-- **Team invites require an existing account.** There's no emailed invitation flow yet.
+- **Direct UPI is verified by a person.** There is no bank API: an admin matches the UTR against their bank app. Use Razorpay if you need automatic confirmation.
+- **Camera scanning uses the browser's BarcodeDetector** (Chrome/Edge/Android). On other browsers, type the code instead.
 - **Access tokens live in `localStorage`** for simplicity. Prefer httpOnly cookies plus CSRF protection for a hardened deployment.
 - Tests run on SQLite. The Docker setup targets PostgreSQL 16 and Redis 7 but wasn't exercised in the environment this was built in, so treat the first `docker compose up` as a smoke test.
 
 ## Roadmap ideas
 
-Alembic migrations, PostgreSQL RLS, emailed invitations, QR-code tickets and camera scanning, refunds, waitlists, per-org branding, Stripe integration, CSV export.
+Alembic migrations, PostgreSQL RLS, partial refunds, seat maps, recurring events, WhatsApp ticket delivery, Stripe/PayPal adapters for non-INR markets, multi-language public pages.
 
 ## License
 

@@ -1,0 +1,161 @@
+/* EventForge themes. Applied with <html data-theme="…">; an org picks one in Settings and it is used
+   on its console and on its public ticket page. An optional brand color overrides --accent at runtime. */
+
+/* 1. Aurora: the original violet ticket-stub look (default) */
+[data-theme="aurora"] {}
+
+/* 2. Midnight: dark mode, deep navy with electric cyan */
+[data-theme="midnight"] {
+  color-scheme: dark;
+  --page: #0b1020; --paper: #131a2e; --field: #0f1528; --ink: #e8edff; --ink-2: #93a0c4; --line: #26304d;
+  --accent: #38bdf8; --accent-deep: #0ea5e9; --accent-tint: #10324a; --on-accent: #04121d;
+  --signal: #facc15; --on-signal: #111;
+  --ok-tint: #0d3326; --ok-ink: #6ee7b7; --warn-tint: #3a2f0b; --warn-ink: #fde68a; --bad-tint: #3b1218; --bad-ink: #fca5a5;
+  --rail-bg: #070b17; --rail-ink: #e8edff; --rail-muted: #8190b8; --rail-hover: #151d36; --rail-line: #26304d;
+  --hero-bg: radial-gradient(120% 90% at 10% 0%, #1e3a8a 0%, #0b1020 60%); --hero-muted: #a5b4fc;
+  --shadow: 0 0 0 1px var(--line); --shadow-hover: 0 0 0 1px var(--accent), 0 12px 30px -12px rgba(56,189,248,.45);
+  --shadow-pop: 0 30px 80px -20px #000; --backdrop: rgba(2, 6, 23, .75);
+  --font-display: "Space Grotesk", system-ui, sans-serif; --font-body: "Inter", "Instrument Sans", system-ui, sans-serif;
+}
+
+/* 3. Sunrise: warm coral and cream, friendly community events */
+[data-theme="sunrise"] {
+  --page: #fff4ea; --paper: #fffdf9; --ink: #3b1f14; --ink-2: #8a5a45; --line: #f3d6c3;
+  --accent: #f0583a; --accent-deep: #d23f22; --accent-tint: #ffe1d6; --signal: #ffd166; --on-signal: #3b1f14;
+  --rail-bg: #3b1f14; --rail-ink: #fff4ea; --rail-muted: #e7b9a3; --rail-hover: #55301f; --rail-line: #6e3f2a;
+  --hero-bg: linear-gradient(160deg, #ff8a5b 0%, #f0583a 45%, #b8325e 100%); --hero-muted: #ffe7dc;
+  --radius: 14px; --radius-lg: 22px; --radius-btn: 999px;
+  --shadow: 0 10px 30px -18px rgba(176, 72, 40, .55); --shadow-hover: 0 16px 36px -16px rgba(240, 88, 58, .6);
+  --backdrop: rgba(59, 31, 20, .45);
+  --font-display: "Fraunces", Georgia, serif; --font-body: "Outfit", system-ui, sans-serif; --display-weight: 800;
+}
+
+/* 4. Brutalist: thick black borders, hard offset shadows, mono type */
+[data-theme="brutalist"] {
+  --page: #f4f1e8; --paper: #ffffff; --ink: #0a0a0a; --ink-2: #3d3d3d; --line: #0a0a0a;
+  --accent: #ff4d00; --accent-deep: #0a0a0a; --accent-tint: #ffe3d4; --signal: #c6ff00; --on-signal: #0a0a0a;
+  --rail-bg: #c6ff00; --rail-ink: #0a0a0a; --rail-muted: #0a0a0a; --rail-hover: #ffffff; --rail-line: #0a0a0a; --rail-border: 3px solid #0a0a0a;
+  --hero-bg: #ff4d00; --hero-ink: #0a0a0a; --hero-muted: #0a0a0a;
+  --radius: 0; --radius-lg: 0; --radius-btn: 0; --border-w: 3px;
+  --shadow: 6px 6px 0 #0a0a0a; --shadow-hover: 9px 9px 0 #0a0a0a; --panel-shadow: 6px 6px 0 #0a0a0a; --shadow-pop: 10px 10px 0 #0a0a0a;
+  --ticket-border: 3px solid #0a0a0a; --dialog-border: 3px solid #0a0a0a; --stub-border: 3px dashed #0a0a0a;
+  --backdrop: rgba(10,10,10,.6);
+  --font-display: "Space Grotesk", system-ui, sans-serif; --font-body: "JetBrains Mono", ui-monospace, monospace;
+  --display-weight: 800; --display-case: uppercase; --display-track: 0;
+}
+[data-theme="brutalist"] button, [data-theme="brutalist"] .btn { border-color: #0a0a0a; box-shadow: 3px 3px 0 #0a0a0a; }
+[data-theme="brutalist"] button:hover { background: #0a0a0a; color: #c6ff00; }
+[data-theme="brutalist"] .rail nav a[aria-current="page"] { background: #0a0a0a; color: #c6ff00; }
+
+/* 5. Editorial: magazine layout, serif display, hairlines, red ink */
+[data-theme="editorial"] {
+  --page: #f7f4ee; --paper: #fffefb; --ink: #111111; --ink-2: #5f5a52; --line: #d9d3c7;
+  --accent: #c8102e; --accent-deep: #8e0b21; --accent-tint: #f6dfe2; --signal: #111111; --on-signal: #f7f4ee;
+  --rail-bg: #fffefb; --rail-ink: #111; --rail-muted: #5f5a52; --rail-hover: #f1ece2; --rail-line: #d9d3c7; --rail-border: 1px solid #d9d3c7;
+  --hero-bg: #111111; --hero-muted: #c9c2b4;
+  --radius: 2px; --radius-lg: 2px; --radius-btn: 2px;
+  --shadow: 0 0 0 1px var(--line); --shadow-hover: 0 0 0 1px #111; --shadow-pop: 0 20px 60px -20px rgba(0,0,0,.35);
+  --stub-border: 1px solid var(--line); --backdrop: rgba(17,17,17,.4);
+  --font-display: "Playfair Display", "Fraunces", Georgia, serif; --font-body: "Source Serif 4", Georgia, serif;
+  --display-weight: 800; --display-track: -0.02em;
+}
+[data-theme="editorial"] .rail .brand i { background: var(--accent); }
+[data-theme="editorial"] th { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+
+/* 6. Neon: nightlife, black with magenta glow and lime */
+[data-theme="neon"] {
+  color-scheme: dark;
+  --page: #07060b; --paper: #110f19; --field: #0c0a13; --ink: #f6f0ff; --ink-2: #a79bc4; --line: #2a2440;
+  --accent: #ff2bd6; --accent-deep: #d10fb0; --accent-tint: #3a0f35; --on-accent: #ffffff;
+  --signal: #b6ff3b; --on-signal: #07060b;
+  --ok: #b6ff3b; --ok-tint: #1f2f0b; --ok-ink: #b6ff3b; --warn-tint: #352a08; --warn-ink: #ffe066; --bad-tint: #3d0b14; --bad-ink: #ff7a90;
+  --rail-bg: #0c0a13; --rail-ink: #f6f0ff; --rail-muted: #9b8fbd; --rail-hover: #1d1830; --rail-line: #2a2440;
+  --hero-bg: radial-gradient(90% 80% at 80% 10%, #ff2bd6 0%, transparent 55%), radial-gradient(80% 70% at 0% 100%, #4c1dff 0%, transparent 55%), #07060b;
+  --hero-muted: #e3d2ff;
+  --shadow: 0 0 0 1px var(--line), 0 0 24px -12px #ff2bd6; --shadow-hover: 0 0 0 1px #ff2bd6, 0 0 30px -6px #ff2bd6;
+  --shadow-pop: 0 0 60px -10px rgba(255,43,214,.45); --backdrop: rgba(7,6,11,.8);
+  --font-display: "Unbounded", "Space Grotesk", system-ui, sans-serif; --font-body: "Outfit", system-ui, sans-serif;
+  --display-weight: 700; --stub-border: 2px dashed #3a2f5c;
+}
+[data-theme="neon"] h1 { text-shadow: 0 0 22px rgba(255,43,214,.45); }
+
+/* 7. Forest: earthy greens for workshops, retreats, outdoor events */
+[data-theme="forest"] {
+  --page: #eef1e8; --paper: #fbfcf7; --ink: #1d2b1f; --ink-2: #55685a; --line: #d3dcc8;
+  --accent: #2f6b3f; --accent-deep: #1f4d2c; --accent-tint: #dcebd9; --signal: #e9b44c; --on-signal: #1d2b1f;
+  --rail-bg: #1d2b1f; --rail-ink: #eef1e8; --rail-muted: #a9bba7; --rail-hover: #2b3e2e; --rail-line: #3c5440;
+  --hero-bg: linear-gradient(180deg, #2f6b3f 0%, #1d2b1f 100%); --hero-muted: #cfe0c9;
+  --radius: 12px; --radius-lg: 18px;
+  --shadow: 0 8px 24px -16px rgba(29,43,31,.55); --shadow-hover: 0 14px 30px -14px rgba(47,107,63,.55);
+  --backdrop: rgba(29,43,31,.45);
+  --font-display: "Fraunces", Georgia, serif; --font-body: "DM Sans", system-ui, sans-serif;
+  --page-texture: radial-gradient(#d9e0cf 1px, transparent 1px);
+}
+[data-theme="forest"] body { background-size: 18px 18px; }
+
+/* 8. Mono: quiet grayscale minimalism, lets the content lead */
+[data-theme="mono"] {
+  --page: #f5f5f5; --paper: #ffffff; --ink: #111111; --ink-2: #6b6b6b; --line: #e4e4e4;
+  --accent: #111111; --accent-deep: #000000; --accent-tint: #ededed; --signal: #111111; --on-signal: #ffffff;
+  --rail-bg: #ffffff; --rail-ink: #111; --rail-muted: #6b6b6b; --rail-hover: #f2f2f2; --rail-line: #e4e4e4; --rail-border: 1px solid #e4e4e4;
+  --hero-bg: #111111; --hero-muted: #b5b5b5;
+  --radius: 8px; --radius-lg: 12px; --radius-btn: 6px;
+  --shadow: 0 0 0 1px var(--line); --shadow-hover: 0 0 0 1px #111; --shadow-pop: 0 24px 60px -24px rgba(0,0,0,.35);
+  --backdrop: rgba(0,0,0,.35);
+  --font-display: "Inter", system-ui, sans-serif; --font-body: "Inter", system-ui, sans-serif;
+  --display-weight: 650; --display-track: -0.03em;
+}
+
+/* 9. Candy: pastel, rounded, playful (kids, college fests, pop-ups) */
+[data-theme="candy"] {
+  --page: #fdf2ff; --paper: #ffffff; --ink: #3a1f5c; --ink-2: #8063a6; --line: #f0d9fb;
+  --accent: #ff5fa2; --accent-deep: #e23d86; --accent-tint: #ffe0ef; --signal: #7ee0ff; --on-signal: #3a1f5c;
+  --rail-bg: linear-gradient(180deg, #ffc6e0, #c8d8ff); --rail-ink: #3a1f5c; --rail-muted: #6b4b93; --rail-hover: rgba(255,255,255,.55); --rail-line: rgba(58,31,92,.15);
+  --hero-bg: linear-gradient(135deg, #ffb3d4 0%, #c9b6ff 50%, #9fe7ff 100%); --hero-ink: #3a1f5c; --hero-muted: #5a3d80;
+  --radius: 18px; --radius-lg: 28px; --radius-btn: 999px;
+  --shadow: 0 12px 30px -18px rgba(226,61,134,.55); --shadow-hover: 0 18px 40px -16px rgba(226,61,134,.6);
+  --backdrop: rgba(58,31,92,.35);
+  --font-display: "Baloo 2", "Outfit", system-ui, sans-serif; --font-body: "Nunito", system-ui, sans-serif; --display-weight: 800;
+}
+
+/* 10. Royal: maroon and gold, weddings, galas, festive Indian events */
+[data-theme="royal"] {
+  --page: #f8f1e7; --paper: #fffaf2; --ink: #3d0c1a; --ink-2: #7d4a52; --line: #e8d5b9;
+  --accent: #8b1538; --accent-deep: #650d28; --accent-tint: #f5dfe2; --signal: #d4a63a; --on-signal: #3d0c1a;
+  --rail-bg: #3d0c1a; --rail-ink: #f8e9c9; --rail-muted: #d7b98a; --rail-hover: #561326; --rail-line: #6d2236;
+  --hero-bg: radial-gradient(100% 80% at 100% 0%, #b8862b 0%, transparent 50%), linear-gradient(160deg, #8b1538, #3d0c1a);
+  --hero-ink: #fff4dc; --hero-muted: #f2d9a6;
+  --radius: 10px; --radius-lg: 16px;
+  --shadow: 0 0 0 1px #e8d5b9, 0 10px 26px -18px rgba(61,12,26,.6); --shadow-hover: 0 0 0 1px #d4a63a, 0 14px 30px -14px rgba(139,21,56,.5);
+  --stub-border: 2px dashed #d4a63a; --backdrop: rgba(61,12,26,.5);
+  --font-display: "Cormorant Garamond", "Playfair Display", Georgia, serif; --font-body: "Lato", system-ui, sans-serif;
+  --display-weight: 700;
+}
+[data-theme="royal"] h1 { letter-spacing: .01em; }
+[data-theme="royal"] .brand i { background: #d4a63a; }
+
+/* 11. Brutal Aurora: Brutalist structure (thick borders, hard offset shadows, uppercase display)
+   in Aurora's colors (violet, deep indigo ink, gold). The default theme. */
+[data-theme="brutal-aurora"] {
+  --page: #ebe8f7; --paper: #ffffff; --field: #ffffff; --ink: #241d55; --ink-2: #4a4478; --line: #241d55;
+  --accent: #5b3ff2; --accent-deep: #241d55; --accent-tint: #e4defd; --on-accent: #ffffff;
+  --signal: #ffc83d; --on-signal: #241d55;
+  --rail-bg: #5b3ff2; --rail-ink: #ffffff; --rail-muted: #e4defd; --rail-hover: #4229c9; --rail-line: #241d55; --rail-border: 3px solid #241d55;
+  --hero-bg: #5b3ff2; --hero-ink: #ffffff; --hero-muted: #e4defd;
+  --radius: 0; --radius-lg: 0; --radius-btn: 0; --border-w: 3px;
+  --shadow: 6px 6px 0 #241d55; --shadow-hover: 9px 9px 0 #5b3ff2; --panel-shadow: 6px 6px 0 #241d55; --shadow-pop: 10px 10px 0 #241d55;
+  --ticket-border: 3px solid #241d55; --dialog-border: 3px solid #241d55; --stub-border: 3px dashed #241d55;
+  --backdrop: rgba(36, 29, 85, .55);
+  --font-display: "Bricolage Grotesque", "Space Grotesk", system-ui, sans-serif; --font-body: "JetBrains Mono", ui-monospace, monospace;
+  --display-weight: 800; --display-case: uppercase; --display-track: 0;
+}
+[data-theme="brutal-aurora"] button, [data-theme="brutal-aurora"] .btn { border-color: #241d55; box-shadow: 3px 3px 0 #241d55; }
+[data-theme="brutal-aurora"] button:hover, [data-theme="brutal-aurora"] .btn:hover { background: #ffc83d; color: #241d55; }
+[data-theme="brutal-aurora"] .rail nav a { color: #ffffff; }
+[data-theme="brutal-aurora"] .rail nav a:hover { background: #4229c9; }
+[data-theme="brutal-aurora"] .rail nav a[aria-current="page"] { background: #ffc83d; color: #241d55; border: 3px solid #241d55; box-shadow: 3px 3px 0 #241d55; }
+[data-theme="brutal-aurora"] .rail .brand i { background: #ffc83d; }
+[data-theme="brutal-aurora"] .figures div:nth-child(2) { background: #ffc83d; }
+[data-theme="brutal-aurora"] .spark i { border: 2px solid #241d55; border-radius: 0; opacity: 1; }
+[data-theme="brutal-aurora"] .badge { border: 2px solid #241d55; border-radius: 0; }
+[data-theme="brutal-aurora"] .alert { border: 3px solid #241d55; box-shadow: 4px 4px 0 #241d55; }
