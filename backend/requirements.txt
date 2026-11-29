@@ -7,3 +7,5 @@ email-validator>=2.1
 PyJWT>=2.7
 psycopg2-binary>=2.9
 redis>=5.0
+
+psycopg[binary]>=3.1
